@@ -1,4 +1,12 @@
-php<!DOCTYPE html>
+<?php
+require_once '../database.php';
+$sql = "SELECT  * FROM apprenants";
+$stmt = $pdo->query($sql);
+$apprenants = $stmt->fetchAll();
+?>
+
+
+<!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
@@ -38,39 +46,24 @@ php<!DOCTYPE html>
         <thead>
             <tr>
                 <th>Nom</th>
-                <th>Prénom</th>
                 <th>Email</th>
                 <th>Classe</th>
                 <th>Actions</th>
             </tr>
         </thead>
         <tbody>
-            <tr>
-                <td>Idrissi</td>
-                <td>Salma</td>
-                <td>salma.idrissi@example.com</td>
-                <td><span class="badge">A1</span></td>
-                <td class="actions">
-                    <a class="btn btn-light btn-sm" href="../apprenants/edit.php?id=1">Modifier</a>
-                    <form method="post" action="#">
-                        <input type="hidden" name="id" value="1">
-                        <button class="btn btn-danger btn-sm" type="submit">Supprimer</button>
-                    </form>
-                </td>
-            </tr>
-            <tr>
-                <td>Amrani</td>
-                <td>Yassine</td>
-                <td>yassine.amrani@example.com</td>
-                <td><span class="badge">A1</span></td>
-                <td class="actions">
-                    <a class="btn btn-light btn-sm" href="../apprenants/edit.php?id=2">Modifier</a>
-                    <form method="post" action="#">
-                        <input type="hidden" name="id" value="2">
-                        <button class="btn btn-danger btn-sm" type="submit">Supprimer</button>
-                    </form>
-                </td>
-            </tr>
+             <?php foreach ($apprenants as $apprenant): ?>
+<tr>
+    <td><?= htmlspecialchars($apprenant['nom']) ?></td>
+    <td><?= htmlspecialchars($apprenant['email']) ?></td>
+    <td><?= htmlspecialchars($apprenant['classe']) ?></td>
+    <td class="actions">
+        <a href="edit.php?id=<?= $apprenant['id'] ?>">
+            Modifier
+        </a>
+    </td>
+</tr>
+<?php endforeach; ?>
         </tbody>
     </table>
 </section>
