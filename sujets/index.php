@@ -1,3 +1,10 @@
+<?php
+require_once '../database.php';
+$sql = "SELECT  s.id, s.titre, s.categorie, s.difficulte, f.nom FROM sujets s inner join formateurs f  on s.formateur_id = f.id ";
+$stmt = $pdo->query($sql);
+$sujets = $stmt->fetchAll();
+?>
+
 
 <!DOCTYPE html>
 <html lang="fr">
@@ -49,32 +56,38 @@
             </tr>
         </thead>
         <tbody>
-            <tr>
-                <td>Docker pour les débutants</td>
-                <td><span class="badge">Outils</span></td>
-                <td><span class="badge badge-green">Facile</span></td>
-                <td>Karim Alaoui</td>
-                <td class="actions">
-                    <a class="btn btn-light btn-sm" href="../sujets/edit.php?id=1">Modifier</a>
-                    <form method="post" action="#">
-                        <input type="hidden" name="id" value="1">
-                        <button class="btn btn-danger btn-sm" type="submit">Supprimer</button>
-                    </form>
-                </td>
-            </tr>
-            <tr>
-                <td>Les jointures SQL</td>
-                <td><span class="badge">Base de données</span></td>
-                <td><span class="badge badge-amber">Moyen</span></td>
-                <td>Nadia Chraibi</td>
-                <td class="actions">
-                    <a class="btn btn-light btn-sm" href="../sujets/edit.php?id=2">Modifier</a>
-                    <form method="post" action="#">
-                        <input type="hidden" name="id" value="2">
-                        <button class="btn btn-danger btn-sm" type="submit">Supprimer</button>
-                    </form>
-                </td>
-            </tr>
+          <?php foreach ($sujets as $sujet): ?>
+        <tr>
+            <td> <?= htmlspecialchars($sujet['titre']) ?></td>
+            <td><span >
+                <?= htmlspecialchars($sujet['categorie'])?>
+          </span>
+            </td>
+
+            <td>
+                <span >
+                    <?= $sujet['difficulte'] ?>
+                </span>
+            </td>
+
+            <td><?= $sujet['nom'] ?></td>
+
+              <td class="actions">
+                <a class="btn btn-light btn-sm"
+                   href="../sujets/edit.php?id=<?= $sujet['id'] ?>">
+                    Modifier
+                </a>
+
+                <form method="post" action="#">
+                    <input type="hidden" name="id"
+                           value="<?= $sujet['id'] ?>">
+                    <button class="btn btn-danger btn-sm" type="submit">
+                        Supprimer
+                    </button>
+                </form>
+          </td>
+        </tr>
+        <?php endforeach; ?>
         </tbody>
     </table>
 </section>
