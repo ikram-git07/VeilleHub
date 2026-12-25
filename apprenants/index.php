@@ -4,7 +4,7 @@ $sql = "SELECT  * FROM apprenants";
 $stmt = $pdo->query($sql);
 $apprenants = $stmt->fetchAll();
 ?>
-
+     
 
 <!DOCTYPE html>
 <html lang="fr">
@@ -62,6 +62,7 @@ $apprenants = $stmt->fetchAll();
             Modifier
         </a>
     </td>
+    
 </tr>
 <?php endforeach; ?>
         </tbody>

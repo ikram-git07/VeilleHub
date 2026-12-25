@@ -1,9 +1,37 @@
 <?php
 require_once '../database.php';
-$sql = "SELECT  s.id, s.titre, s.categorie, s.difficulte, f.nom FROM sujets s inner join formateurs f  on s.formateur_id = f.id ";
+
+
+$erreur = '';
+$success = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+    $id = $_POST['id'];
+
+    try {
+        $sqlDelete = "DELETE FROM sujets WHERE id = ?";
+        $stmtDelete = $pdo->prepare($sqlDelete);
+        $stmtDelete->execute([$id]);
+
+        $success = "Sujet supprimé avec succès.";
+        
+
+    } catch (PDOException $e) {
+        $erreur = "Ce sujet a deja ete presente : il ne peut pas etre supprime.";
+    }
+}
+
+
+$sql = "SELECT s.id, s.titre, s.categorie, s.difficulte, f.nom
+        FROM sujets s
+        INNER JOIN formateurs f ON s.formateur_id = f.id";
+
+
 $stmt = $pdo->query($sql);
 $sujets = $stmt->fetchAll();
 ?>
+
 
 
 <!DOCTYPE html>
@@ -36,13 +64,14 @@ $sujets = $stmt->fetchAll();
     </div>
     <a class="btn" href="../sujets/create.php">+ Ajouter un sujet</a>
 </div>
-
+<?php if(!empty($success)): ?>
 <!-- Message de succès -->
-<div class="alert alert-success">Le sujet a bien été enregistré.</div>
-
+<div class="alert alert-success"><?= $success ?></div>
+<?php endif; ?>
+<?php if(!empty($erreur)): ?>
 <!-- Message d'erreur -->
-<div class="alert alert-error">Ce sujet a déjà été présenté : il ne peut pas être supprimé.</div>
-
+<div class="alert alert-error"><?= $erreur ?></div>
+<?php endif; ?>
 <!-- Tableau des sujets -->
 <section class="card table-wrap">
     <table>
@@ -78,7 +107,7 @@ $sujets = $stmt->fetchAll();
                     Modifier
                 </a>
 
-                <form method="post" action="#">
+                <form method="post" action="">
                     <input type="hidden" name="id"
                            value="<?= $sujet['id'] ?>">
                     <button class="btn btn-danger btn-sm" type="submit">

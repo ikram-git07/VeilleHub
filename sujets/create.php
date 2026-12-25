@@ -1,3 +1,46 @@
+<?php
+require_once '../database.php'; 
+
+$erreur ='';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $titre = trim($_POST['titre']);
+    $categorie = $_POST['categorie'];
+    $difficulte = $_POST['difficulte'];
+    $formateur_id = $_POST['formateur_id'];
+    $description = trim($_POST['description']);
+    
+      if (
+        $titre === '' ||
+        $categorie === '' ||
+        $difficulte === '' ||
+        $formateur_id === ''
+    ) {
+        $erreur = "Merci de remplir les champs obligatoires.";
+    } 
+    else {
+        $sql = "INSERT INTO sujets
+                (titre, categorie, difficulte, description, formateur_id)
+                VALUES (?, ?, ?, ?, ?)";
+
+                 $stmt = $pdo->prepare($sql);
+
+        $stmt->execute([
+            $titre,
+            $categorie,
+            $difficulte,
+            $description,
+            $formateur_id
+        ]);
+
+        header('Location: index.php');
+        exit;
+    }
+}
+ $formateurs = $pdo->query("SELECT * FROM formateurs")->fetchAll();
+?>
+
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -30,12 +73,11 @@
 </div>
 
 <!-- Message d'erreur -->
-<div class="alert alert-error">
-    Merci de corriger les erreurs suivantes :
-    <ul>
-        <li>Le titre est obligatoire.</li>
-    </ul>
-</div>
+<?php if ($erreur !== ''): ?>
+    <div class="alert alert-error">
+        <?= htmlspecialchars($erreur) ?>
+    </div>
+<?php endif; ?>
 
 <!-- Formulaire -->
 <section class="card">
