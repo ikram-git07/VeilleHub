@@ -1,11 +1,46 @@
-
 <?php
-require_once '../database.php';
+require __DIR__ . "/../database.php";
+$id = (int) $_GET['id'];
 
 
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
+    $titre = $_POST['titre'];
+    $categorie = $_POST['categorie'];
+    $difficulte = $_POST['difficulte'];
+    $description = $_POST['description'];
+    $date_creation = $_POST['date_creation'];
+    $formateur_id = $_POST['formateur_id'];
+
+
+ $sql = "UPDATE sujets
+            SET titre = ?, categorie = ?, difficulte = ?,
+                description = ?, formateur_id = ?
+            WHERE id = ?";
+
+      $stmt = $pdo->prepare($sql);
+    $stmt->execute([
+        $titre,
+        $categorie,
+        $difficulte,
+        $description,
+        $formateur_id,
+        $id
+    ]);
+
+    header("Location: index.php");
+    exit;
+}
+// Njibo sujet li bghina nmodifiw
+$stmt = $pdo->prepare("SELECT * FROM sujets WHERE id = ?");
+$stmt->execute([$id]);
+$sujet = $stmt->fetch();
+
+// Njibo les formateurs
+$formateurs = $pdo->query("SELECT * FROM formateurs")->fetchAll();
 ?>
 
+?>
 
 <!DOCTYPE html>
 <html lang="fr">
@@ -54,41 +89,43 @@ require_once '../database.php';
 
         <div>
             <label for="titre">Titre</label>
-            <input type="text" id="titre" name="titre" value="Docker pour les débutants">
-        </div>
-
-        <div class="form-row">
+            <input type="text" id="titre" name="titre"
+       value="<?= htmlspecialchars($sujet['titre']) ?>">
             <div>
                 <label for="categorie">Catégorie</label>
-                <select id="categorie" name="categorie">
-                    <option value="front">Frontend</option>
-                    <option value="back">Backend</option>
-                    <option value="bdd">Base de données</option>
-                    <option value="outils" selected>Outils</option>
-                    <option value="soft_skills">Soft skills</option>
-                </select>
+              <select id="categorie" name="categorie">
+    <option value="front" <?= $sujet['categorie'] == 'front' ? 'selected' : '' ?>>Frontend</option>
+    <option value="back" <?= $sujet['categorie'] == 'back' ? 'selected' : '' ?>>Backend</option>
+    <option value="bdd" <?= $sujet['categorie'] == 'bdd' ? 'selected' : '' ?>>Base de données</option>
+    <option value="outils" <?= $sujet['categorie'] == 'outils' ? 'selected' : '' ?>>Outils</option>
+    <option value="soft_skills" <?= $sujet['categorie'] == 'soft_skills' ? 'selected' : '' ?>>Soft skills</option>
+</select>
             </div>
             <div>
                 <label for="difficulte">Difficulté</label>
-                <select id="difficulte" name="difficulte">
-                    <option value="1" selected>1 · Facile</option>
-                    <option value="2">2 · Moyen</option>
-                    <option value="3">3 · Difficile</option>
-                </select>
+               <select id="difficulte" name="difficulte">
+    <option value="1" <?= $sujet['difficulte'] == 1 ? 'selected' : '' ?>>1 · Facile</option>
+    <option value="2" <?= $sujet['difficulte'] == 2 ? 'selected' : '' ?>>2 · Moyen</option>
+    <option value="3" <?= $sujet['difficulte'] == 3 ? 'selected' : '' ?>>3 · Difficile</option>
+</select>
             </div>
         </div>
 
         <div>
             <label for="formateur_id">Proposé par</label>
-            <select id="formateur_id" name="formateur_id">
-                <option value="1" selected>Karim Alaoui</option>
-                <option value="2">Nadia Chraibi</option>
-            </select>
+           <select id="formateur_id" name="formateur_id">
+    <?php foreach ($formateurs as $formateur): ?>
+        <option value="<?= $formateur['id'] ?>"
+            <?= $sujet['formateur_id'] == $formateur['id'] ? 'selected' : '' ?>>
+            <?= htmlspecialchars($formateur['nom']) ?>
+        </option>
+    <?php endforeach; ?>
+</select>
         </div>
 
         <div>
             <label for="description">Description <span class="hint">(facultatif)</span></label>
-            <textarea id="description" name="description">Image, conteneur, docker run, docker ps, docker exec.</textarea>
+            <textarea id="description" name="description"><?= htmlspecialchars($sujet['description']) ?></textarea>
         </div>
 
         <div class="form-actions">
